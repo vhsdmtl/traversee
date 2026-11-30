@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscription — La nuit de la traversée 26-27</title>
+<meta name="description" content="Inscription gratuite et obligatoire à La nuit de la traversée 26-27, le 31 décembre 2026 à Montréal.">
+<meta name="theme-color" content="#0D1322">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap stack" style="gap:10px">
+    <p class="eyebrow" id="ev-date">31 décembre 2026 · Montréal</p>
+    <h1 class="serif">La nuit de la traversée 26‑27</h1>
+    <p class="muted" id="ev-intro">Entrée gratuite, inscription obligatoire. Inscrivez-vous seul ou avec votre famille : vous recevrez un Pass d'entrée avec code QR.</p>
+    <p class="muted small" id="ev-place"></p>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:24px">
+
+  <!-- Pass déjà enregistré sur cet appareil -->
+  <div id="device-pass" class="alert alert-info" style="margin-bottom:20px" hidden>
+    <div class="stack" style="gap:8px">
+      <strong>Vous avez déjà un Pass sur cet appareil.</strong>
+      <button type="button" class="btn" id="show-device-pass">Afficher mon Pass</button>
+    </div>
+  </div>
+
+  <div id="status-msg" class="alert alert-info" style="margin-bottom:20px" hidden></div>
+
+  <!-- ================= FORMULAIRE ================= -->
+  <section id="view-form">
+    <form id="reg-form" class="stack-lg" novalidate>
+      <section class="stack">
+        <h2 style="font-size:19px">Responsable de l'inscription</h2>
+        <div class="row2">
+          <label class="field">Prénom<input type="text" name="prenom" autocomplete="given-name" required maxlength="60"></label>
+          <label class="field">Nom<input type="text" name="nom" autocomplete="family-name" required maxlength="60"></label>
+        </div>
+        <label class="field">Courriel (votre Pass y sera envoyé)<input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
+        <label class="field">Téléphone<input type="tel" name="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="514 555-0123"></label>
+        <label class="field">Assemblée
+          <select name="assemblee" id="assemblee" required><option value="">Choisissez…</option></select>
+        </label>
+        <label class="field" id="autre-wrap" hidden>Précisez votre assemblée<input type="text" name="assembleeAutre" maxlength="60"></label>
+        <!-- Piège à robots : laissez vide -->
+        <label class="sr-only" aria-hidden="true">Site web<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </section>
+
+      <section class="stack">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+          <h2 style="font-size:19px">Qui vient avec vous ?</h2>
+          <span class="muted small" id="total-label" aria-live="polite">Total : 1 personne</span>
+        </div>
+        <p class="muted small">Ajoutez chaque membre de votre famille. Si vous venez seul, passez à l'étape suivante.</p>
+        <div id="members" class="stack" style="gap:10px"></div>
+        <button type="button" class="btn btn-dashed" id="add-member">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Ajouter une personne
+        </button>
+      </section>
+
+      <section class="stack">
+        <label class="check"><input type="checkbox" name="consent" required> J'accepte que ces informations soient utilisées uniquement pour l'organisation et la sécurité de l'événement.</label>
+        <label class="check"><input type="checkbox" name="saveAck" required> Je comprends que je dois enregistrer mon Pass (capture d'écran ou téléchargement) et le présenter à l'entrée.</label>
+      </section>
+
+      <div id="form-error" class="alert alert-err" role="alert" hidden></div>
+      <button type="submit" class="btn btn-primary block" id="submit-btn">Confirmer l'inscription</button>
+      <p class="muted small" style="text-align:center">Déjà inscrit ? <a href="#retrouver" id="go-retrieve">Retrouver mon Pass</a></p>
+    </form>
+  </section>
+
+  <!-- ================= RETROUVER ================= -->
+  <section id="view-retrieve" hidden>
+    <form id="retrieve-form" class="stack" novalidate>
+      <h2 style="font-size:22px">Retrouver mon Pass</h2>
+      <p class="muted small">Entrez le courriel utilisé à l'inscription et les 4 derniers chiffres de votre téléphone.</p>
+      <label class="field">Courriel<input type="email" name="email" autocomplete="email" required></label>
+      <label class="field">4 derniers chiffres du téléphone<input type="text" name="tel4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></label>
+      <div id="retrieve-error" class="alert alert-err" role="alert" hidden></div>
+      <button type="submit" class="btn btn-primary block">Afficher mon Pass</button>
+      <p class="small" style="text-align:center"><a href="#" id="back-form">← Retour à l'inscription</a></p>
+    </form>
+  </section>
+
+  <!-- ================= PASS ================= -->
+  <section id="view-pass" class="stack" style="gap:20px" hidden>
+    <div class="alert alert-save" role="alert">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5CD7A" stroke-width="2" style="flex:none" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+      <div class="stack" style="gap:6px">
+        <strong>Enregistrez votre Pass maintenant</strong>
+        <p>Faites une capture d'écran ou téléchargez-le. Il sera exigé à l'entrée. <b>Conserver ce Pass est votre responsabilité</b> : le courriel de confirmation peut prendre jusqu'à 24 h.</p>
+      </div>
+    </div>
+
+    <article class="pass" id="pass-card" aria-label="Pass d'entrée">
+      <div class="pass-head">
+        <span class="eyebrow">Pass d'entrée</span>
+        <h2 class="serif">La nuit de la traversée 26‑27</h2>
+        <span class="small muted" id="pass-when"></span>
+      </div>
+      <div class="pass-qr">
+        <img id="pass-qr" alt="">
+        <span class="pass-code" id="pass-code"></span>
+        <span style="font-size:12px;color:#4A5168">Code de secours si le QR ne se lit pas</span>
+      </div>
+      <div class="pass-foot">
+        <div><span class="lbl">Responsable</span><strong id="pass-resp"></strong></div>
+        <div><span class="lbl">Personnes</span><strong id="pass-total"></strong></div>
+        <div class="full"><span class="lbl">Membres</span><span id="pass-members"></span></div>
+      </div>
+    </article>
+
+    <button type="button" class="btn btn-primary block" id="download-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+      Télécharger mon Pass (image)
+    </button>
+    <label class="check saved-ack" id="saved-ack-wrap"><input type="checkbox" id="saved-ack"> J'ai enregistré mon Pass sur mon téléphone.</label>
+    <p class="muted small" style="text-align:center" id="email-status" aria-live="polite"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button type="button" class="btn" id="resend-btn">Renvoyer le courriel</button>
+      <button type="button" class="btn" id="new-reg-btn">Nouvelle inscription</button>
+    </div>
+  </section>
+</main>
+
+<footer class="footer wrap">Questions : <a href="mailto:hesed.cultes@gmail.com">hesed.cultes@gmail.com</a></footer>
+
+<template id="member-tpl">
+  <div class="member">
+    <div class="member-head"><strong class="small member-title"></strong>
+      <button type="button" class="btn btn-icon member-remove"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="row2">
+      <input type="text" class="m-prenom" aria-label="Prénom" placeholder="Prénom" maxlength="60" required>
+      <input type="text" class="m-nom" aria-label="Nom" placeholder="Nom" maxlength="60">
+    </div>
+    <fieldset class="pills">
+      <legend>Tranche d'âge</legend>
+      <label><input type="radio" value="adulte" checked><span>Adulte</span></label>
+      <label><input type="radio" value="ado"><span>Ado 12–17</span></label>
+      <label><input type="radio" value="enfant"><span>Enfant 0–11</span></label>
+    </fieldset>
+  </div>
+</template>
+
+<script>
+(function () {
+  'use strict';
+  var CFG = window.TRAVERSEE || {};
+  var MAX_GROUP = 10;
+  var STORE_KEY = 'traversee-pass-v1';
+  var current = null;        // pass affiché
+  var currentQr = '';
+  var savedAck = false;
+  var memberSeq = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var AGE_LABEL = { adulte: 'Adulte', ado: 'Ado', enfant: 'Enfant' };
+  var ERRORS = {
+    deja_inscrit: 'Ce courriel est déjà inscrit. Utilisez « Retrouver mon Pass » pour l\'afficher.',
+    complet: 'Désolé, l\'événement est complet.',
+    'fermé': 'Les inscriptions sont fermées.',
+    consentement: 'Veuillez cocher les deux cases avant de confirmer.',
+    groupe_trop_grand: 'Maximum ' + MAX_GROUP + ' personnes par inscription. Faites une 2e inscription avec un autre courriel.',
+    occupe: 'Beaucoup d\'inscriptions en ce moment : réessayez dans quelques secondes.',
+    introuvable: 'Aucun Pass trouvé avec ces informations.',
+    trop_essais: 'Trop d\'essais. Réessayez dans une heure ou écrivez-nous.',
+    champs: 'Vérifiez le courriel et les 4 chiffres.',
+    reseau: 'Connexion impossible. Vérifiez votre Internet et réessayez.'
+  };
+  var FIELD_MSG = { prenom: 'Indiquez votre prénom.', nom: 'Indiquez votre nom.', email: 'Courriel invalide.', tel: 'Numéro de téléphone invalide (10 chiffres).', assemblee: 'Choisissez votre assemblée.', assembleeAutre: 'Précisez votre assemblée.' };
+
+  // ---------- API ----------
+  function api(payload) {
+    return fetch(CFG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // évite la pré-requête CORS
+      body: JSON.stringify(payload),
+      redirect: 'follow'
+    }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'reseau' }; });
+  }
+
+  // ---------- stockage local ----------
+  function storeGet() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
+  function storeSet(v) { try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); } catch (e) {} }
+
+  // ---------- vues ----------
+  function show(view) {
+    ['view-form', 'view-retrieve', 'view-pass'].forEach(function (v) { $(v).hidden = v !== view; });
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- assemblée ----------
+  var sel = $('assemblee');
+  (CFG.ASSEMBLEES || []).forEach(function (a) {
+    var o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o);
+  });
+  sel.addEventListener('change', function () {
+    $('autre-wrap').hidden = sel.value !== 'Autre';
+    if (sel.value === 'Autre') $('autre-wrap').querySelector('input').focus();
+  });
+
+  // ---------- membres ----------
+  function renumber() {
+    var items = $('members').querySelectorAll('.member');
+    items.forEach(function (el, i) {
+      el.querySelector('.member-title').textContent = 'Personne ' + (i + 2);
+      el.querySelector('.member-remove').setAttribute('aria-label', 'Retirer la personne ' + (i + 2));
+    });
+    var total = items.length + 1;
+    $('total-label').textContent = 'Total : ' + total + (total > 1 ? ' personnes' : ' personne');
+    $('submit-btn').textContent = 'Confirmer l\'inscription (' + total + (total > 1 ? ' personnes)' : ' personne)');
+    $('add-member').hidden = total >= MAX_GROUP;
+  }
+  function addMember() {
+    var node = $('member-tpl').content.firstElementChild.cloneNode(true);
+    var id = 'm' + (++memberSeq);
+    node.querySelectorAll('input[type=radio]').forEach(function (r) { r.name = id + '-age'; });
+    var lastName = $('reg-form').nom.value.trim();
+    if (lastName) node.querySelector('.m-nom').value = lastName;
+    node.querySelector('.member-remove').addEventListener('click', function () { node.remove(); renumber(); });
+    $('members').appendChild(node);
+    renumber();
+    node.querySelector('.m-prenom').focus();
+  }
+  $('add-member').addEventListener('click', addMember);
+  renumber();
+
+  // ---------- inscription ----------
+  function fieldError(input, msg) {
+    input.classList.add('invalid');
+    input.setAttribute('aria-invalid', 'true');
+    var err = document.createElement('span');
+    err.className = 'err-msg'; err.textContent = msg;
+    (input.closest('label') || input.parentNode).appendChild(err);
+  }
+  function clearErrors(form) {
+    form.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); el.removeAttribute('aria-invalid'); });
+    form.querySelectorAll('.err-msg').forEach(function (el) { el.remove(); });
+    $('form-error').hidden = true;
+  }
+  function formError(msg) { var b = $('form-error'); b.textContent = msg; b.hidden = false; b.scrollIntoView({ block: 'center' }); }
+
+  $('reg-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = ev.target;
+    clearErrors(f);
+    var bad = null;
+    function need(input, ok, msg) { if (!ok) { fieldError(input, msg); bad = bad || input; } }
+    need(f.prenom, f.prenom.value.trim(), FIELD_MSG.prenom);
+    need(f.nom, f.nom.value.trim(), FIELD_MSG.nom);
+    need(f.email, /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(f.email.value.trim()), FIELD_MSG.email);
+    need(f.tel, f.tel.value.replace(/\D/g, '').length >= 10, FIELD_MSG.tel);
+    need(f.assemblee, f.assemblee.value, FIELD_MSG.assemblee);
+    if (f.assemblee.value === 'Autre') need(f.assembleeAutre, f.assembleeAutre.value.trim(), FIELD_MSG.assembleeAutre);
+    var membres = [];
+    $('members').querySelectorAll('.member').forEach(function (el) {
+      var p = el.querySelector('.m-prenom');
+      need(p, p.value.trim(), 'Indiquez le prénom.');
+      var age = el.querySelector('input[type=radio]:checked');
+      membres.push({ prenom: p.value.trim(), nom: el.querySelector('.m-nom').value.trim() || f.nom.value.trim(), age: age ? age.value : 'adulte' });
+    });
+    if (bad) { bad.focus(); return; }
+    if (!f.consent.checked || !f.saveAck.checked) { formError(ERRORS.consentement); return; }
+
+    var btn = $('submit-btn'), label = btn.textContent;
+    btn.disabled = true; btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Inscription en cours…';
+    api({
+      action: 'register',
+      responsable: { prenom: f.prenom.value, nom: f.nom.value, email: f.email.value, tel: f.tel.value },
+      assemblee: f.assemblee.value, assembleeAutre: f.assembleeAutre.value,
+      membres: membres, consent: true, saveAck: true, website: f.website.value
+    }).then(function (res) {
+      btn.disabled = false; btn.textContent = label;
+      if (!res.ok) {
+        if (res.error === 'champ' && res.field && f[res.field]) { fieldError(f[res.field], FIELD_MSG[res.field] || 'Champ invalide.'); f[res.field].focus(); return; }
+        if (res.error === 'complet' && res.remaining > 0) { formError('Il ne reste que ' + res.remaining + (res.remaining > 1 ? ' places' : ' place') + ' : réduisez le nombre de personnes.'); return; }
+        formError(ERRORS[res.error] || 'Une erreur est survenue. Réessayez.');
+        return;
+      }
+      savedAck = false;
+      displayPass(res.pass, res.qr, res.emailStatus);
+      f.reset(); $('members').innerHTML = ''; renumber(); $('autre-wrap').hidden = true;
+    });
+  });
+
+  // ---------- affichage du Pass ----------
+  function membersLine(p) {
+    var names = p.membres.map(function (m) { return m.prenom + ' ' + m.nom; });
+    return names.join(', ');
+  }
+  function totalLine(p) {
+    var d = [];
+    if (p.adultes) d.push(p.adultes + (p.adultes > 1 ? ' adultes' : ' adulte'));
+    if (p.ados) d.push(p.ados + (p.ados > 1 ? ' ados' : ' ado'));
+    if (p.enfants) d.push(p.enfants + (p.enfants > 1 ? ' enfants' : ' enfant'));
+    return p.total + ' (' + d.join(', ') + ')';
+  }
+  function whenLine(p) { var e = p.event || {}; return [e.date, e.time, e.place].filter(Boolean).join(' · '); }
+
+  function displayPass(pass, qr, emailStatus) {
+    current = pass; currentQr = qr;
+    storeSet({ pass: pass, qr: qr });
+    $('pass-when').textContent = whenLine(pass);
+    $('pass-qr').src = qr;
+    $('pass-qr').alt = 'Code QR du Pass ' + pass.code;
+    $('pass-code').textContent = pass.code;
+    $('pass-resp').textContent = pass.prenom + ' ' + pass.nom;
+    $('pass-total').textContent = totalLine(pass);
+    $('pass-members').textContent = membersLine(pass);
+    $('saved-ack').checked = savedAck;
+    $('saved-ack-wrap').classList.toggle('done', savedAck);
+    var es = $('email-status');
+    if (emailStatus === 'envoye') es.textContent = 'Une copie a été envoyée à ' + pass.emailMasque + '. Vérifiez aussi vos courriels indésirables.';
+    else if (emailStatus === 'en_attente') es.textContent = 'Votre courriel de confirmation partira dans les prochaines heures (forte affluence). Enregistrez votre Pass dès maintenant.';
+    else es.textContent = 'Le Pass a aussi été envoyé à ' + pass.emailMasque + '.';
+    $('device-pass').hidden = true;
+    show('view-pass');
+  }
+
+  $('saved-ack').addEventListener('change', function (e) {
+    savedAck = e.target.checked;
+    $('saved-ack-wrap').classList.toggle('done', savedAck);
+  });
+  window.addEventListener('beforeunload', function (e) {
+    if (!$('view-pass').hidden && !savedAck) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // ---------- image téléchargeable ----------
+  function wrapText(ctx, text, x, y, maxW, lh) {
+    var words = text.split(' '), line = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, y); line = words[i]; y += lh; }
+      else line = test;
+    }
+    if (line) ctx.fillText(line, x, y);
+    return y + lh;
+  }
+  function buildPassImage() {
+    return new Promise(function (resolve) {
+      var W = 1080, H = 1620, c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      var ctx = c.getContext('2d');
+      var sans = 'Inter, Arial, sans-serif', serif = 'Fraunces, Georgia, serif';
+      ctx.fillStyle = '#0D1322'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#E9B44C'; ctx.font = '600 30px ' + sans; ctx.fillText('PASS D\'ENTRÉE', 80, 120);
+      ctx.fillStyle = '#F3F1EA'; ctx.font = '600 72px ' + serif; ctx.fillText('La nuit de la', 80, 210); ctx.fillText('traversée 26-27', 80, 295);
+      ctx.fillStyle = '#A9B1C6'; ctx.font = '34px ' + sans;
+      var y = wrapText(ctx, whenLine(current), 80, 360, W - 160, 46);
+      var top = Math.max(y + 10, 430);
+      ctx.fillStyle = '#F7F4EC';
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(60, top, W - 120, H - top - 160, 36); ctx.fill(); } else ctx.fillRect(60, top, W - 120, H - top - 160);
+      var img = new Image();
+      img.onload = function () {
+        ctx.imageSmoothingEnabled = false;
+        var q = 600; ctx.fillStyle = '#fff'; ctx.fillRect((W - q) / 2 - 10, top + 50, q + 20, q + 20);
+        ctx.drawImage(img, (W - q) / 2, top + 60, q, q);
+        ctx.fillStyle = '#141A2B'; ctx.textAlign = 'center';
+        ctx.font = '700 56px ui-monospace, Menlo, Consolas, monospace'; ctx.fillText(current.code, W / 2, top + 750);
+        ctx.font = '600 40px ' + sans; ctx.fillText(current.prenom + ' ' + current.nom + ' — ' + current.total + (current.total > 1 ? ' personnes' : ' personne'), W / 2, top + 830);
+        ctx.font = '32px ' + sans; ctx.fillStyle = '#4A5168';
+        wrapText(ctx, membersLine(current), W / 2, top + 900, W - 220, 44);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#E9B44C'; ctx.font = '600 32px ' + sans;
+        ctx.fillText('Présentez ce Pass à l\'entrée', W / 2, H - 80);
+        c.toBlob(function (b) { resolve(b); }, 'image/png');
+      };
+      img.src = currentQr;
+    });
+  }
+  $('download-btn').addEventListener('click', function () {
+    if (!current) return;
+    var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    fontsReady.then(buildPassImage).then(function (blob) {
+      var name = 'Pass-' + current.code + '.png';
+      var file = null;
+      try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+      // Sur téléphone : feuille de partage (« Enregistrer l'image » dans Photos)
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Mon Pass — La nuit de la traversée' }).catch(function () {});
+        return;
+      }
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    });
+  });
+
+  $('resend-btn').addEventListener('click', function () {
+    if (!current) return;
+    var b = this; b.disabled = true;
+    api({ action: 'resend', code: current.code }).then(function (res) {
+      b.disabled = false;
+      $('email-status').textContent = res.ok
+        ? (res.emailStatus === 'envoye' ? 'Courriel renvoyé à ' + current.emailMasque + '.' : 'Le courriel partira dans les prochaines heures.')
+        : (ERRORS[res.error] || 'Envoi impossible pour le moment.');
+    });
+  });
+  $('new-reg-btn').addEventListener('click', function () {
+    if (!savedAck && !confirm('Avez-vous bien enregistré ce Pass ?')) return;
+    history.replaceState(null, '', location.pathname);
+    show('view-form');
+  });
+
+  // ---------- retrouver ----------
+  $('go-retrieve').addEventListener('click', function (e) { e.preventDefault(); show('view-retrieve'); });
+  $('back-form').addEventListener('click', function (e) { e.preventDefault(); show('view-form'); });
+  $('retrieve-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = ev.target, box = $('retrieve-error'); box.hidden = true;
+    var btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    api({ action: 'retrieve', email: f.email.value, tel4: f.tel4.value }).then(function (res) {
+      btn.disabled = false;
+      if (!res.ok) { box.textContent = ERRORS[res.error] || 'Erreur. Réessayez.'; box.hidden = false; return; }
+      savedAck = false;
+      displayPass(res.pass, res.qr);
+    });
+  });
+
+  // ---------- démarrage ----------
+  var saved = storeGet();
+  if (saved && saved.pass) {
+    $('device-pass').hidden = false;
+    $('show-device-pass').addEventListener('click', function () { savedAck = true; displayPass(saved.pass, saved.qr); });
+  }
+  var params = new URLSearchParams(location.search);
+  if (params.get('pass')) {
+    api({ action: 'pass', code: params.get('pass') }).then(function (res) {
+      if (res.ok) displayPass(res.pass, res.qr);
+    });
+  }
+  if (location.hash === '#retrouver') show('view-retrieve');
+
+  api({ action: 'info' }).then(function (res) {
+    if (!res.ok) return;
+    if (res.maxGroup) MAX_GROUP = res.maxGroup; renumber();
+    var e = res.event || {};
+    if (e.time || e.place) $('ev-place').textContent = [e.time, e.place].filter(Boolean).join(' · ');
+    if (!res.open) {
+      var m = $('status-msg');
+      m.textContent = res.closed ? 'Les inscriptions sont fermées. Vous pouvez toujours retrouver votre Pass.' : 'L\'événement est complet. Vous pouvez toujours retrouver votre Pass.';
+      m.hidden = false;
+      $('reg-form').querySelectorAll('input,select,button[type=submit],#add-member').forEach(function (el) { el.disabled = true; });
+    } else if (res.remaining < 150) {
+      var s = $('status-msg'); s.textContent = 'Plus que ' + res.remaining + ' places disponibles.'; s.hidden = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

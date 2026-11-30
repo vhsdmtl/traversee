@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Accueil — scan des Pass</title>
+<meta name="theme-color" content="#0D1322">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="jsQR.js" defer></script>
+<style>
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .count { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .cam { position: relative; height: 300px; border-radius: 16px; background: #05080F; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cam .frame { position: relative; width: 200px; height: 200px; border: 3px solid var(--accent); border-radius: 16px; box-shadow: 0 0 0 999px rgba(5,8,15,.35); }
+  .cam .hint { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--muted); }
+  .result { padding: 18px; border-radius: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .result h2 { font-size: 24px; }
+  .r-valide, .r-entre { background: var(--ok-bg); border: 2px solid var(--ok); }
+  .r-deja { background: var(--warn-bg); border: 2px solid var(--warn); }
+  .r-inconnu, .r-annule { background: var(--err-bg); border: 2px solid var(--err); }
+  .r-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 18px; font-weight: 600; }
+  .hit { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main class="wrap" style="padding-bottom:40px">
+
+  <!-- ============ CONNEXION ============ -->
+  <section id="login" class="stack" style="padding-top:40px">
+    <p class="eyebrow">La nuit de la traversée 26‑27</p>
+    <h1 style="font-size:30px">Accueil · bénévoles</h1>
+    <form id="login-form" class="stack" novalidate>
+      <label class="field">Code d'accès<input type="password" name="pin" autocomplete="current-password" required></label>
+      <label class="field">Votre prénom<input type="text" name="benevole" maxlength="40" required></label>
+      <label class="field">Porte<select name="porte" id="porte"></select></label>
+      <div id="login-error" class="alert alert-err" role="alert" hidden></div>
+      <button class="btn btn-primary block" type="submit">Commencer</button>
+    </form>
+  </section>
+
+  <!-- ============ SCAN ============ -->
+  <section id="app" class="stack" hidden>
+    <div class="top">
+      <div><strong id="who"></strong><div class="muted small" id="where"></div></div>
+      <div style="text-align:right"><div class="count" id="count">– / –</div><div class="muted small">personnes entrées</div></div>
+    </div>
+
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted></video>
+      <div class="frame" id="frame" hidden></div>
+      <button type="button" class="btn btn-primary" id="start-cam" style="position:relative">Activer la caméra</button>
+      <div class="hint" id="cam-hint" hidden>Placez le code QR dans le cadre</div>
+    </div>
+
+    <div id="result" aria-live="assertive"></div>
+
+    <form id="manual-form" class="row2" style="grid-template-columns: minmax(0,1fr) auto" novalidate>
+      <label class="sr-only" for="manual-code">Code du Pass</label>
+      <input type="text" id="manual-code" placeholder="Code : TRV-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
+      <button class="btn" type="submit">Vérifier</button>
+    </form>
+    <form id="search-form" class="row2" style="grid-template-columns: minmax(0,1fr) auto" novalidate>
+      <label class="sr-only" for="search-q">Chercher un nom ou un téléphone</label>
+      <input type="search" id="search-q" placeholder="Nom, prénom ou téléphone">
+      <button class="btn" type="submit">Chercher</button>
+    </form>
+    <div id="hits" class="stack" style="gap:8px"></div>
+    <p class="small" style="text-align:center"><a href="#" id="logout">Changer de bénévole / porte</a></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var CFG = window.TRAVERSEE || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { pin: '', benevole: '', porte: '' };
+  var scanning = false, busy = false, stream = null, detector = null, lastCode = '', lastAt = 0;
+  var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  function api(payload) {
+    payload.pin = S.pin;
+    return fetch(CFG.API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload), redirect: 'follow'
+    }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'reseau' }; });
+  }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  function normCode(s) {
+    var m = String(s || '').toUpperCase().match(/TRV-?([A-Z0-9]{4})-?([A-Z0-9]{4})/);
+    return m ? 'TRV-' + m[1] + '-' + m[2] : '';
+  }
+
+  // ---------- connexion ----------
+  (CFG.PORTES || ['Porte A']).forEach(function (p) { var o = document.createElement('option'); o.textContent = p; $('porte').appendChild(o); });
+  try { var saved = JSON.parse(sessionStorage.getItem('traversee-staff') || 'null'); if (saved) S = saved; } catch (e) {}
+
+  function enter() {
+    $('login').hidden = true; $('app').hidden = false;
+    $('who').textContent = S.porte; $('where').textContent = 'Bénévole : ' + S.benevole;
+    refreshStats();
+  }
+  $('login-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = ev.target, box = $('login-error'); box.hidden = true;
+    if (!f.benevole.value.trim()) { box.textContent = 'Indiquez votre prénom.'; box.hidden = false; return; }
+    S = { pin: f.pin.value, benevole: f.benevole.value.trim(), porte: f.porte.value };
+    api({ action: 'staff_login' }).then(function (res) {
+      if (!res.ok) {
+        box.textContent = res.error === 'pin' ? 'Code d\'accès incorrect.' : res.error === 'bloque' ? 'Trop d\'essais : attendez 10 minutes.' : res.error === 'pin_non_configure' ? 'Le code d\'accès n\'est pas encore configuré dans Apps Script.' : 'Connexion impossible.';
+        box.hidden = false; return;
+      }
+      try { sessionStorage.setItem('traversee-staff', JSON.stringify(S)); } catch (e) {}
+      enter(); showStats(res.stats);
+    });
+  });
+  $('logout').addEventListener('click', function (e) {
+    e.preventDefault(); stopCam();
+    try { sessionStorage.removeItem('traversee-staff'); } catch (err) {}
+    location.reload();
+  });
+
+  // ---------- stats ----------
+  function showStats(s) { if (s) $('count').textContent = s.entres + ' / ' + s.inscrits; }
+  function refreshStats() { api({ action: 'stats' }).then(function (r) { if (r.ok) showStats(r.stats); }); }
+  setInterval(function () { if (!$('app').hidden) refreshStats(); }, 30000);
+
+  // ---------- caméra ----------
+  $('start-cam').addEventListener('click', startCam);
+  function startCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('cam-hint').textContent = 'Caméra non disponible : utilisez la saisie du code.'; $('cam-hint').hidden = false; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
+      stream = s; var v = $('video'); v.srcObject = s; v.play();
+      $('start-cam').hidden = true; $('frame').hidden = false; $('cam-hint').hidden = false;
+      if ('BarcodeDetector' in window) {
+        try { detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+      }
+      scanning = true; tick();
+    }).catch(function () {
+      $('cam-hint').textContent = 'Accès à la caméra refusé. Autorisez-la dans les réglages du navigateur.'; $('cam-hint').hidden = false;
+    });
+  }
+  function stopCam() { scanning = false; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+
+  function tick() {
+    if (!scanning) return;
+    var v = $('video');
+    if (busy || v.readyState < 2) { setTimeout(tick, 200); return; }
+    if (detector) {
+      detector.detect(v).then(function (codes) {
+        if (codes && codes.length) onScan(codes[0].rawValue);
+        setTimeout(tick, 150);
+      }).catch(function () { detector = null; setTimeout(tick, 150); });
+      return;
+    }
+    if (window.jsQR) {
+      var w = 480, h = Math.round(v.videoHeight / v.videoWidth * w) || 480;
+      canvas.width = w; canvas.height = h;
+      ctx.drawImage(v, 0, 0, w, h);
+      var data = ctx.getImageData(0, 0, w, h);
+      var res = window.jsQR(data.data, w, h, { inversionAttempts: 'dontInvert' });
+      if (res && res.data) onScan(res.data);
+    }
+    setTimeout(tick, 180);
+  }
+
+  function onScan(raw) {
+    var code = normCode(raw);
+    var now = Date.now();
+    if (!code) return;
+    if (code === lastCode && now - lastAt < 4000) return;
+    lastCode = code; lastAt = now;
+    if (navigator.vibrate) navigator.vibrate(80);
+    lookup(code);
+  }
+
+  // ---------- vérification ----------
+  function lookup(code) {
+    busy = true;
+    $('result').innerHTML = '<div class="result alert-info"><div style="display:flex;gap:10px;align-items:center"><span class="spinner"></span> Vérification de ' + esc(code) + '…</div></div>';
+    api({ action: 'lookup', code: code }).then(render);
+  }
+  function people(r) {
+    var by = { adulte: [], ado: [], enfant: [] };
+    (r.membres || []).forEach(function (m) { (by[m.age] || by.adulte).push(m.prenom); });
+    var parts = [];
+    if (by.adulte.length) parts.push(by.adulte.join(', ') + ' (adulte' + (by.adulte.length > 1 ? 's' : '') + ')');
+    if (by.ado.length) parts.push(by.ado.join(', ') + ' (ado' + (by.ado.length > 1 ? 's' : '') + ')');
+    if (by.enfant.length) parts.push(by.enfant.join(', ') + ' (enfant' + (by.enfant.length > 1 ? 's' : '') + ')');
+    return parts.join(' · ');
+  }
+  var ICON_OK = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#5BE39C" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>';
+  var ICON_WARN = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFC46B" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5h.01"/></svg>';
+  var ICON_ERR = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FF8A84" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>';
+
+  function render(res) {
+    var box = $('result');
+    if (!res.ok) {
+      box.innerHTML = '<div class="result r-inconnu"><h2>' + (res.error === 'reseau' ? 'Pas de connexion' : res.error === 'pin' ? 'Session expirée' : 'Erreur') + '</h2><p>' + (res.error === 'reseau' ? 'Vérifiez le Wi-Fi puis réessayez.' : 'Réessayez.') + '</p><button class="btn block" type="button" id="next">Continuer</button></div>';
+      $('next').onclick = next; return;
+    }
+    var r = res.reg || {}, st = res.status, html = '';
+    var head = function (icon, title, sub) { return '<div style="display:flex;gap:12px;align-items:center">' + icon + '<div><h2>' + title + '</h2><div class="small">' + sub + '</div></div></div>'; };
+    var who = r.code ? '<div class="r-line"><span>' + esc(r.prenom + ' ' + r.nom) + '</span><span>' + r.total + (r.total > 1 ? ' personnes' : ' personne') + '</span></div><div class="small">' + esc(people(r)) + '</div>' + (r.assemblee ? '<div class="small muted">' + esc(r.assemblee) + '</div>' : '') : '';
+    if (st === 'valide') {
+      html = '<div class="result r-valide">' + head(ICON_OK, 'Entrée valide', esc(r.code)) + who +
+        '<button class="btn-ok block" type="button" id="confirm">Confirmer l\'entrée de ' + r.total + (r.total > 1 ? ' personnes' : ' personne') + '</button>' +
+        '<button class="btn block" type="button" id="next">Annuler</button></div>';
+    } else if (st === 'entre') {
+      html = '<div class="result r-entre">' + head(ICON_OK, 'Bienvenue !', 'Entrée enregistrée · ' + esc(r.code)) + who + '</div>';
+      setTimeout(next, 1800);
+    } else if (st === 'deja') {
+      html = '<div class="result r-deja">' + head(ICON_WARN, 'Déjà entré', 'à ' + esc(r.entreLe) + (r.porte ? ' · ' + esc(r.porte) : '')) + who +
+        '<p class="small">Ce Pass a déjà été utilisé. Vérifiez auprès du responsable d\'accueil.</p><button class="btn block" type="button" id="next">Continuer</button></div>';
+    } else if (st === 'annule') {
+      html = '<div class="result r-annule">' + head(ICON_ERR, 'Inscription annulée', esc(r.code)) + who + '<button class="btn block" type="button" id="next">Continuer</button></div>';
+    } else {
+      html = '<div class="result r-inconnu">' + head(ICON_ERR, 'Pass inconnu', esc(res.code || '')) +
+        '<p class="small">Ce code n\'existe pas. Cherchez la personne par son nom ci-dessous, ou dirigez-la vers l\'inscription sur place.</p><button class="btn block" type="button" id="next">Continuer</button></div>';
+    }
+    box.innerHTML = html;
+    if (navigator.vibrate && st !== 'valide' && st !== 'entre') navigator.vibrate([120, 80, 120]);
+    if ($('confirm')) $('confirm').onclick = function () {
+      this.disabled = true; this.innerHTML = '<span class="spinner"></span>';
+      api({ action: 'checkin', code: r.code, porte: S.porte, benevole: S.benevole }).then(function (res2) { if (res2.stats) showStats(res2.stats); render(res2); });
+    };
+    if ($('next')) $('next').onclick = next;
+  }
+  function next() { $('result').innerHTML = ''; busy = false; lastCode = ''; }
+
+  // ---------- saisie / recherche ----------
+  $('manual-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var c = normCode($('manual-code').value);
+    if (!c) { $('result').innerHTML = '<div class="result r-inconnu"><h2>Format invalide</h2><p class="small">Exemple : TRV-7K4P-Q2AB</p></div>'; return; }
+    $('manual-code').value = ''; lookup(c);
+  });
+  $('search-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var q = $('search-q').value.trim(); if (q.length < 2) return;
+    $('hits').innerHTML = '<div class="muted small">Recherche…</div>';
+    api({ action: 'search', q: q }).then(function (res) {
+      var list = (res.ok && res.results) || [];
+      if (!list.length) { $('hits').innerHTML = '<div class="muted small">Aucun résultat.</div>'; return; }
+      $('hits').innerHTML = '';
+      list.forEach(function (r) {
+        var d = document.createElement('div'); d.className = 'hit';
+        d.innerHTML = '<div><strong>' + esc(r.prenom + ' ' + r.nom) + '</strong> · ' + r.total + ' pers.<div class="small muted">' + esc(people(r)) + ' · tél. …' + esc(r.telFin) + (r.entre ? ' · <b style="color:#FFC46B">déjà entré ' + esc(r.entreLe) + '</b>' : '') + '</div></div>';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Ouvrir';
+        b.onclick = function () { $('hits').innerHTML = ''; $('search-q').value = ''; lookup(r.code); window.scrollTo(0, 0); };
+        d.appendChild(b); $('hits').appendChild(d);
+      });
+    });
+  });
+
+  if (S.pin) enter();
+})();
+</script>
+</body>
+</html>
