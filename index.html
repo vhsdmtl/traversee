@@ -50,8 +50,6 @@
           <select name="assemblee" id="assemblee" required><option value="">Choisissez…</option></select>
         </label>
         <label class="field" id="autre-wrap" hidden>Précisez votre assemblée<input type="text" name="assembleeAutre" maxlength="60"></label>
-        <!-- Piège à robots : laissez vide -->
-        <label class="sr-only" aria-hidden="true">Site web<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
       </section>
 
       <section class="stack">
@@ -278,13 +276,13 @@
       action: 'register',
       responsable: { prenom: f.prenom.value, nom: f.nom.value, email: f.email.value, tel: f.tel.value },
       assemblee: f.assemblee.value, assembleeAutre: f.assembleeAutre.value,
-      membres: membres, consent: true, saveAck: true, website: f.website.value
+      membres: membres, consent: true, saveAck: true
     }).then(function (res) {
       btn.disabled = false; btn.textContent = label;
       if (!res.ok) {
         if (res.error === 'champ' && res.field && f[res.field]) { fieldError(f[res.field], FIELD_MSG[res.field] || 'Champ invalide.'); f[res.field].focus(); return; }
         if (res.error === 'complet' && res.remaining > 0) { formError('Il ne reste que ' + res.remaining + (res.remaining > 1 ? ' places' : ' place') + ' : réduisez le nombre de personnes.'); return; }
-        formError(ERRORS[res.error] || 'Une erreur est survenue. Réessayez.');
+        formError(ERRORS[res.error] || ('Une erreur est survenue. Réessayez. (code : ' + (res.error || '?') + (res.message ? ' — ' + res.message : '') + (res.field ? ' — ' + res.field : '') + ')'));
         return;
       }
       savedAck = false;
