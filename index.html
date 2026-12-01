@@ -3,22 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inscription — La nuit de la traversée 26-27</title>
-<meta name="description" content="Inscription gratuite et obligatoire à La nuit de la traversée 26-27, le 31 décembre 2026 à Montréal.">
-<meta name="theme-color" content="#0D1322">
+<title>Inscription — La Traversée 2026-2027</title>
+<meta name="description" content="Inscription gratuite et obligatoire à La Traversée 2026-2027, le 31 décembre 2026 à Montréal — Église Vases d'Honneur Centre Hesed.">
+<meta property="og:title" content="Inscription — La Traversée 2026-2027">
+<meta property="og:description" content="Jeudi 31 décembre 2026 · Inscription gratuite et obligatoire">
+<meta property="og:image" content="https://vhsdmtl.github.io/traversee/banner.jpg">
+<meta name="theme-color" content="#3E0C04">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="config.js"></script>
 </head>
 <body>
 
 <header class="hero">
-  <div class="wrap stack" style="gap:10px">
-    <p class="eyebrow" id="ev-date">31 décembre 2026 · Montréal</p>
-    <h1 class="serif">La nuit de la traversée 26‑27</h1>
-    <p class="muted" id="ev-intro">Entrée gratuite, inscription obligatoire. Inscrivez-vous seul ou avec votre famille : vous recevrez un Pass d'entrée avec code QR.</p>
+  <img class="hero-banner" src="banner.jpg" width="1600" height="900" alt="La Traversée 2026-2027 — Save the date : 31 décembre 2026 — Église Vases d'Honneur Centre Hesed">
+  <div class="wrap stack" style="gap:8px">
+    <p class="eyebrow" id="ev-date">Jeudi 31 décembre 2026 · Montréal</p>
+    <h1>Inscription gratuite et obligatoire</h1>
+    <p class="muted" id="ev-intro">Inscrivez-vous seul ou avec votre famille : vous recevrez un Pass d'entrée avec code QR.</p>
     <p class="muted small" id="ev-place"></p>
   </div>
 </header>
@@ -54,7 +58,7 @@
 
       <section class="stack">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
-          <h2 style="font-size:19px">Qui vient avec vous ?</h2>
+          <h2 style="font-size:19px">Qui vient avec vous&nbsp;?</h2>
           <span class="muted small" id="total-label" aria-live="polite">Total : 1 personne</span>
         </div>
         <p class="muted small">Ajoutez chaque membre de votre famille. Si vous venez seul, passez à l'étape suivante.</p>
@@ -71,7 +75,7 @@
       </section>
 
       <div id="form-error" class="alert alert-err" role="alert" hidden></div>
-      <button type="submit" class="btn btn-primary block" id="submit-btn">Confirmer l'inscription</button>
+      <button type="submit" class="btn btn-primary block" id="submit-btn">M'inscrire</button>
       <p class="muted small" style="text-align:center">Déjà inscrit ? <a href="#retrouver" id="go-retrieve">Retrouver mon Pass</a></p>
     </form>
   </section>
@@ -92,7 +96,7 @@
   <!-- ================= PASS ================= -->
   <section id="view-pass" class="stack" style="gap:20px" hidden>
     <div class="alert alert-save" role="alert">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5CD7A" stroke-width="2" style="flex:none" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD57E" stroke-width="2" style="flex:none" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
       <div class="stack" style="gap:6px">
         <strong>Enregistrez votre Pass maintenant</strong>
         <p>Faites une capture d'écran ou téléchargez-le. Il sera exigé à l'entrée. <b>Conserver ce Pass est votre responsabilité</b> : le courriel de confirmation peut prendre jusqu'à 24 h.</p>
@@ -102,13 +106,13 @@
     <article class="pass" id="pass-card" aria-label="Pass d'entrée">
       <div class="pass-head">
         <span class="eyebrow">Pass d'entrée</span>
-        <h2 class="serif">La nuit de la traversée 26‑27</h2>
+        <h2 class="display" id="pass-title">La Traversée 2026‑2027</h2>
         <span class="small muted" id="pass-when"></span>
       </div>
       <div class="pass-qr">
         <img id="pass-qr" alt="">
         <span class="pass-code" id="pass-code"></span>
-        <span style="font-size:12px;color:#4A5168">Code de secours si le QR ne se lit pas</span>
+        <span style="font-size:12px;color:#7A3A1C">Code de secours si le QR ne se lit pas</span>
       </div>
       <div class="pass-foot">
         <div><span class="lbl">Responsable</span><strong id="pass-resp"></strong></div>
@@ -216,7 +220,7 @@
     });
     var total = items.length + 1;
     $('total-label').textContent = 'Total : ' + total + (total > 1 ? ' personnes' : ' personne');
-    $('submit-btn').textContent = 'Confirmer l\'inscription (' + total + (total > 1 ? ' personnes)' : ' personne)');
+    $('submit-btn').textContent = 'M\'inscrire (' + total + (total > 1 ? ' personnes)' : ' personne)');
     $('add-member').hidden = total >= MAX_GROUP;
   }
   function addMember() {
@@ -248,6 +252,14 @@
   }
   function formError(msg) { var b = $('form-error'); b.textContent = msg; b.hidden = false; b.scrollIntoView({ block: 'center' }); }
 
+  $('reg-form').addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el.classList.contains('invalid')) return;
+    el.classList.remove('invalid'); el.removeAttribute('aria-invalid');
+    var box = el.closest('label') || el.parentNode, msg = box.querySelector('.err-msg');
+    if (msg) msg.remove();
+  });
+  $('reg-form').addEventListener('change', function (ev) { if (ev.target.tagName === 'SELECT') ev.target.dispatchEvent(new Event('input', { bubbles: true })); });
   $('reg-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var f = ev.target;
@@ -308,6 +320,7 @@
   function displayPass(pass, qr, emailStatus) {
     current = pass; currentQr = qr;
     storeSet({ pass: pass, qr: qr });
+    if (pass.event && pass.event.name) $('pass-title').textContent = pass.event.name.replace(/(\d)-(\d)/g, '$1\u2011$2');
     $('pass-when').textContent = whenLine(pass);
     $('pass-qr').src = qr;
     $('pass-qr').alt = 'Code QR du Pass ' + pass.code;
@@ -344,47 +357,57 @@
     if (line) ctx.fillText(line, x, y);
     return y + lh;
   }
+  function loadImg(src) {
+    return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; });
+  }
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
   function buildPassImage() {
-    return new Promise(function (resolve) {
-      var W = 1080, H = 1620, c = document.createElement('canvas');
+    return Promise.all([loadImg('banner.jpg'), loadImg(currentQr)]).then(function (imgs) {
+      var banner = imgs[0], qrImg = imgs[1];
+      var W = 1080, BH = 608, H = 1860, c = document.createElement('canvas');
       c.width = W; c.height = H;
       var ctx = c.getContext('2d');
-      var sans = 'Inter, Arial, sans-serif', serif = 'Fraunces, Georgia, serif';
-      ctx.fillStyle = '#0D1322'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#E9B44C'; ctx.font = '600 30px ' + sans; ctx.fillText('PASS D\'ENTRÉE', 80, 120);
-      ctx.fillStyle = '#F3F1EA'; ctx.font = '600 72px ' + serif; ctx.fillText('La nuit de la', 80, 210); ctx.fillText('traversée 26-27', 80, 295);
-      ctx.fillStyle = '#A9B1C6'; ctx.font = '34px ' + sans;
-      var y = wrapText(ctx, whenLine(current), 80, 360, W - 160, 46);
-      var top = Math.max(y + 10, 430);
-      ctx.fillStyle = '#F7F4EC';
-      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(60, top, W - 120, H - top - 160, 36); ctx.fill(); } else ctx.fillRect(60, top, W - 120, H - top - 160);
-      var img = new Image();
-      img.onload = function () {
-        ctx.imageSmoothingEnabled = false;
-        var q = 600; ctx.fillStyle = '#fff'; ctx.fillRect((W - q) / 2 - 10, top + 50, q + 20, q + 20);
-        ctx.drawImage(img, (W - q) / 2, top + 60, q, q);
-        ctx.fillStyle = '#141A2B'; ctx.textAlign = 'center';
-        ctx.font = '700 56px ui-monospace, Menlo, Consolas, monospace'; ctx.fillText(current.code, W / 2, top + 750);
-        ctx.font = '600 40px ' + sans; ctx.fillText(current.prenom + ' ' + current.nom + ' — ' + current.total + (current.total > 1 ? ' personnes' : ' personne'), W / 2, top + 830);
-        ctx.font = '32px ' + sans; ctx.fillStyle = '#4A5168';
-        wrapText(ctx, membersLine(current), W / 2, top + 900, W - 220, 44);
-        ctx.textAlign = 'center'; ctx.fillStyle = '#E9B44C'; ctx.font = '600 32px ' + sans;
-        ctx.fillText('Présentez ce Pass à l\'entrée', W / 2, H - 80);
-        c.toBlob(function (b) { resolve(b); }, 'image/png');
-      };
-      img.src = currentQr;
+      var sans = 'Inter, Arial, sans-serif', disp = 'Montserrat, Arial, sans-serif';
+      var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#B8260A'); g.addColorStop(1, '#5E0B02');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (banner) ctx.drawImage(banner, 0, 0, W, BH);
+      else { ctx.fillStyle = '#F4B63E'; ctx.font = '800 72px ' + disp; ctx.fillText('La Traversée 2026-2027', 60, 300); }
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFD97A'; ctx.font = '800 34px ' + disp; ctx.fillText('PASS D\'ENTRÉE', W / 2, BH + 70);
+      ctx.fillStyle = '#FFF4E3'; ctx.font = '30px ' + sans;
+      var y = wrapText(ctx, whenLine(current), W / 2, BH + 120, W - 120, 40);
+      var top = y + 10, cardH = H - top - 110;
+      ctx.fillStyle = '#F4B63E'; rr(ctx, 56, top - 4, W - 112, cardH + 8, 40); ctx.fill();
+      ctx.fillStyle = '#FFF6E6'; rr(ctx, 60, top, W - 120, cardH, 36); ctx.fill();
+      var q = 560, qx = (W - q) / 2, qy = top + 50;
+      ctx.fillStyle = '#fff'; ctx.fillRect(qx - 10, qy - 10, q + 20, q + 20);
+      if (qrImg) { ctx.imageSmoothingEnabled = false; ctx.drawImage(qrImg, qx, qy, q, q); ctx.imageSmoothingEnabled = true; }
+      ctx.fillStyle = '#2B0702';
+      ctx.font = '700 54px ui-monospace, Menlo, Consolas, monospace'; ctx.fillText(current.code, W / 2, qy + q + 90);
+      ctx.font = '700 40px ' + sans; ctx.fillText(current.prenom + ' ' + current.nom + ' — ' + current.total + (current.total > 1 ? ' personnes' : ' personne'), W / 2, qy + q + 160);
+      ctx.font = '30px ' + sans; ctx.fillStyle = '#7A3A1C';
+      wrapText(ctx, membersLine(current), W / 2, qy + q + 215, W - 220, 42);
+      ctx.fillStyle = '#F4B63E'; ctx.font = '800 32px ' + disp;
+      ctx.fillText('Présentez ce Pass à l\'entrée', W / 2, H - 50);
+      return new Promise(function (resolve) {
+        try { c.toBlob(resolve, 'image/png'); } catch (e) { resolve(null); }
+      });
     });
   }
   $('download-btn').addEventListener('click', function () {
     if (!current) return;
     var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     fontsReady.then(buildPassImage).then(function (blob) {
+      if (!blob) { alert('Faites une capture d\'écran de votre Pass.'); return; }
       var name = 'Pass-' + current.code + '.png';
       var file = null;
       try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
       // Sur téléphone : feuille de partage (« Enregistrer l'image » dans Photos)
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: 'Mon Pass — La nuit de la traversée' }).catch(function () {});
+        navigator.share({ files: [file], title: 'Mon Pass — La Traversée 2026-2027' }).catch(function () {});
         return;
       }
       var url = URL.createObjectURL(blob), a = document.createElement('a');
