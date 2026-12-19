@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inscription — La Traversée 2026-2027</title>
-<meta name="description" content="Inscription gratuite et obligatoire à La Traversée 2026-2027, le 31 décembre 2026 à Montréal — Église Vases d'Honneur Centre Hesed.">
-<meta property="og:title" content="Inscription — La Traversée 2026-2027">
+<title>Inscription — Nuit de Gloire - Traversée 26-27</title>
+<meta name="description" content="Inscription gratuite et obligatoire à Nuit de Gloire - Traversée 26-27, le 31 décembre 2026 — Église Vases d'honneur Montréal - Centre Hesed, 9852 rue Verville, Montréal.">
+<meta property="og:title" content="Inscription — Nuit de Gloire - Traversée 26-27">
 <meta property="og:description" content="Jeudi 31 décembre 2026 · Inscription gratuite et obligatoire">
 <meta property="og:image" content="https://vhsdmtl.github.io/traversee/banner.jpg">
 <meta name="theme-color" content="#3E0C04">
@@ -106,7 +106,7 @@
     <article class="pass" id="pass-card" aria-label="Pass d'entrée">
       <div class="pass-head">
         <span class="eyebrow">Pass d'entrée</span>
-        <h2 class="display" id="pass-title">La Traversée 2026‑2027</h2>
+        <h2 class="display" id="pass-title">Nuit de Gloire - Traversée 26‑27</h2>
         <span class="small muted" id="pass-when"></span>
       </div>
       <div class="pass-qr">
@@ -374,7 +374,7 @@
       var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#B8260A'); g.addColorStop(1, '#5E0B02');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       if (banner) ctx.drawImage(banner, 0, 0, W, BH);
-      else { ctx.fillStyle = '#F4B63E'; ctx.font = '800 72px ' + disp; ctx.fillText('La Traversée 2026-2027', 60, 300); }
+      else { ctx.fillStyle = '#F4B63E'; ctx.font = '800 72px ' + disp; ctx.fillText('Traversée 26-27', 60, 300); }
       ctx.textAlign = 'center';
       ctx.fillStyle = '#FFD97A'; ctx.font = '800 34px ' + disp; ctx.fillText('PASS D\'ENTRÉE', W / 2, BH + 70);
       ctx.fillStyle = '#FFF4E3'; ctx.font = '30px ' + sans;
@@ -407,7 +407,7 @@
       try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
       // Sur téléphone : feuille de partage (« Enregistrer l'image » dans Photos)
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: 'Mon Pass — La Traversée 2026-2027' }).catch(function () {});
+        navigator.share({ files: [file], title: 'Mon Pass — Nuit de Gloire - Traversée 26-27' }).catch(function () {});
         return;
       }
       var url = URL.createObjectURL(blob), a = document.createElement('a');
